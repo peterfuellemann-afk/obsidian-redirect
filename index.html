@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Open in Obsidian</title>
+</head>
+<body>
+  <p><a id="open" href="#">Open in Obsidian</a></p>
+  <script>
+    (function () {
+      var params = new URLSearchParams(window.location.search);
+      var target = params.get('url') || '';
+      if (!target && params.get('vault') && params.get('file')) {
+        target = 'obsidian://open?vault=' + encodeURIComponent(params.get('vault')) + '&file=' + encodeURIComponent(params.get('file'));
+      }
+      if (target.indexOf('obsidian://') !== 0) {
+        document.body.textContent = 'Only obsidian:// links are allowed.';
+        return;
+      }
+      var link = document.getElementById('open');
+      link.href = target;
+      window.location.href = target;
+    })();
+  </script>
+</body>
+</html>
