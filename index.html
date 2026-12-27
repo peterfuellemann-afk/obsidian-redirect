@@ -8,13 +8,29 @@
   <title>Open in Obsidian</title>
 </head>
 <body>
-  <p><a id="open" href="#">Open in Obsidian</a></p>
+  <p id="note"></p>p>
+  <p><a id="open" href="#">Open in Obsidian</a>a></p>
+  <p id="hint"></p>
   <script>
     (function () {
-      var params = new URLSearchParams(window.location.search);
+      function paramsFrom(text) {
+        if (!text) return new URLSearchParams();
+        if (text.charAt(0) === '#' || text.charAt(0) === '?') text = text.slice(1);
+        return new URLSearchParams(text);
+      }
+      var params = paramsFrom(window.location.search);
+      if (!params.get('url') && !(params.get('vault') && params.get('file')) && window.location.hash) {
+        params = paramsFrom(window.location.hash);
+      }
       var target = params.get('url') || '';
-      if (!target && params.get('vault') && params.get('file')) {
-        target = 'obsidian://open?vault=' + encodeURIComponent(params.get('vault')) + '&file=' + encodeURIComponent(params.get('file'));
+      var vault = params.get('vault') || '';
+      var file = params.get('file') || '';
+      if (target && file && target.indexOf('file=') === -1) {
+        var join = target.indexOf('?') === -1 ? '?' : '&';
+        target += join + 'file=' + encodeURIComponent(file);
+      }
+      if (!target && file) {
+        target = 'obsidian://open?vault=' + encodeURIComponent(vault || 'Obsidian Vault') + '&file=' + encodeURIComponent(file);
       }
       if (target.indexOf('obsidian://') !== 0 || /[\r\n]/.test(target)) {
         document.body.textContent = 'Only obsidian:// links are allowed.';
@@ -22,8 +38,22 @@
       }
       var link = document.getElementById('open');
       link.href = target;
-      window.location.href = target;
+      var shown = file;
+      if (!shown) {
+        var m = /[?&]file=([^&]*)/.exec(target);
+        if (m) {
+          try { shown = decodeURIComponent(m[1].replace(/\+/g, ' ')); } catch (e) { shown = m[1]; }
+        }
+      }
+      document.getElementById('note').textContent = shown || 'Obsidian note';
+      var ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+      if (ios) {
+        document.getElementById('hint').textContent = 'Tap Open in Obsidian.';
+      } else {
+        window.location.href = target;
+      }
     })();
   </script>
 </body>
 </html>
+</script></p></body></title></head></html>
