@@ -3,6 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; form-action 'none'; base-uri 'none'; connect-src 'none'; img-src 'none'; style-src 'none'; object-src 'none'">
   <title>Open in Obsidian</title>
 </head>
 <body>
@@ -14,7 +16,7 @@
       if (!target && params.get('vault') && params.get('file')) {
         target = 'obsidian://open?vault=' + encodeURIComponent(params.get('vault')) + '&file=' + encodeURIComponent(params.get('file'));
       }
-      if (target.indexOf('obsidian://') !== 0) {
+      if (target.indexOf('obsidian://') !== 0 || /[\r\n]/.test(target)) {
         document.body.textContent = 'Only obsidian:// links are allowed.';
         return;
       }
